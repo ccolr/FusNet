@@ -1,0 +1,9 @@
+# app.py (Streamlit 远程推理客户端) 运行依赖
+# 仅包含 Web 前端所需库；模型/推理依赖（torch 等）在 server.py 端
+streamlit
+numpy
+requests
+opencv-python
+matplotlib
+Pillow
+rasterio

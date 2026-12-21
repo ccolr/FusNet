@@ -28,6 +28,7 @@ import numpy as np
 import rasterio
 from tqdm import tqdm
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import matplotlib.image as mpimg
@@ -39,27 +40,27 @@ rcParams["font.family"] = FONT
 rcParams["axes.unicode_minus"] = False
 
 # ── Style constants ───────────────────────────────────────────────────────────
-IMG_W          = 3.0
-IMG_H          = 3.0
-GAP            = 0.30
-MARGIN_L       = 0.28
-MARGIN_T       = 0.65
-MARGIN_B       = 0.32
+IMG_W = 3.0
+IMG_H = 3.0
+GAP = 0.60
+MARGIN_L = 0.28
+MARGIN_T = 0.65
+MARGIN_B = 0.32
 LABEL_FONTSIZE = 24
 TITLE_FONTSIZE = 20
-LABEL_COLOR    = "#111111"
-TITLE_COLOR    = "#555555"
-SPINE_COLOR    = "#cccccc"
-SPINE_LW       = 0.6
+LABEL_COLOR = "#111111"
+TITLE_COLOR = "#555555"
+SPINE_COLOR = "#cccccc"
+SPINE_LW = 0.6
 
 # ── Model directories (relative to vis_root) ──────────────────────────────────
-RES2NET      = Path("res2net_seg")
-SWIN         = Path("swin_seg")
-MAMBA        = Path("mambavision_seg")
-RES_SWIN     = Path("fusnet_res_swin")
-RES_MAMBA    = Path("fusnet_res_mamba")
-SWIN_MAMBA   = Path("fusnet_swin_mamba")
-FUSNET       = Path("fusnet_res_swin_mamba")
+RES2NET = Path("res2net_seg")
+SWIN = Path("swin_seg")
+MAMBA = Path("mambavision_seg")
+RES_SWIN = Path("fusnet_res_swin")
+RES_MAMBA = Path("fusnet_res_mamba")
+SWIN_MAMBA = Path("fusnet_swin_mamba")
+FUSNET = Path("fusnet_res_swin_mamba")
 BASELINE_ADD = Path("fusnet_baseline_add")
 BASELINE_CAT = Path("fusnet_baseline_cat")
 
@@ -72,17 +73,17 @@ GROUPS = [
         "1_single_backbones",
         "compare_single_backbones",
         [
-            ("Res2Net",    RES2NET),
-            ("Swin-T",     SWIN),
-            ("MambaVision",MAMBA),
+            ("Res2Net", RES2NET),
+            ("Swin-T", SWIN),
+            ("MambaVision", MAMBA),
         ],
     ),
     (
         "2a_res_swin_vs_singles",
         "compare_res_swin_vs_singles",
         [
-            ("Res2Net",        RES2NET),
-            ("Swin-T",         SWIN),
+            ("Res2Net", RES2NET),
+            ("Swin-T", SWIN),
             ("Res2Net+Swin-T", RES_SWIN),
         ],
     ),
@@ -90,46 +91,46 @@ GROUPS = [
         "2b_res_mamba_vs_singles",
         "compare_res_mamba_vs_singles",
         [
-            ("Res2Net",           RES2NET),
-            ("MambaVision",       MAMBA),
-            ("Res2Net+MambaVision",RES_MAMBA),
+            ("Res2Net", RES2NET),
+            ("MambaVision", MAMBA),
+            ("Res2Net+MambaVision", RES_MAMBA),
         ],
     ),
     (
         "2c_swin_mamba_vs_singles",
         "compare_swin_mamba_vs_singles",
         [
-            ("Swin-T",              SWIN),
-            ("MambaVision",         MAMBA),
-            ("Swin-T+MambaVision",  SWIN_MAMBA),
+            ("Swin-T", SWIN),
+            ("MambaVision", MAMBA),
+            ("Swin-T+MambaVision", SWIN_MAMBA),
         ],
     ),
     (
         "3_two_branch",
         "compare_2branch_masks",
         [
-            ("Res2Net+Swin-T",       RES_SWIN),
-            ("Res2Net+MambaVision",  RES_MAMBA),
-            ("Swin-T+MambaVision",   SWIN_MAMBA),
+            ("Res2Net+Swin-T", RES_SWIN),
+            ("Res2Net+MambaVision", RES_MAMBA),
+            ("Swin-T+MambaVision", SWIN_MAMBA),
         ],
     ),
     (
         "4_fusnet_vs_2branch",
         "compare_fusnet_vs_2branch_masks",
         [
-            ("Res2Net+Swin-T",       RES_SWIN),
-            ("Res2Net+MambaVision",  RES_MAMBA),
-            ("Swin-T+MambaVision",   SWIN_MAMBA),
-            ("FusNet (3路)",          FUSNET),
+            ("Res2Net+Swin-T", RES_SWIN),
+            ("Res2Net+MambaVision", RES_MAMBA),
+            ("Swin-T+MambaVision", SWIN_MAMBA),
+            ("FusNet (3路)", FUSNET),
         ],
     ),
     (
         "5_fusnet_variants",
         "compare_fusnet_variants",
         [
-            ("FusNet (3路)",  FUSNET),
-            ("FusNet-Add",   BASELINE_ADD),
-            ("FusNet-Cat",   BASELINE_CAT),
+            ("FusNet (3路)", FUSNET),
+            ("FusNet-Add", BASELINE_ADD),
+            ("FusNet-Cat", BASELINE_CAT),
         ],
     ),
     (
@@ -137,15 +138,16 @@ GROUPS = [
         "compare_fusnet_vs_methods",
         [
             ("FusNet (3路)", FUSNET),
-            ("DeepLabV3",   Path("deeplabv3")),
-            ("DeepLabV3+",  Path("deeplabv3plus")),
-            ("Swin-UNet",   Path("fusnet_swin_unet")),
+            ("DeepLabV3", Path("deeplabv3")),
+            ("DeepLabV3+", Path("deeplabv3plus")),
+            ("Swin-UNet", Path("fusnet_swin_unet")),
         ],
     ),
 ]
 
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
+
 
 def _mask_stem(fname: str) -> str:
     """bamboo_images_image1_..._pred_mask.png  →  image1_..."""
@@ -189,11 +191,11 @@ def _build_fig(stem: str, panels: list, image_dir: Path, gt_dir: Path) -> plt.Fi
     fig.patch.set_facecolor("white")
 
     orig_path = image_dir / f"{stem}.tif"
-    gt_path   = gt_dir   / f"{stem}_mask.tif"
+    gt_path = gt_dir / f"{stem}_mask.tif"
 
     all_panels = [
         ("原图", _read_tif_rgb(orig_path)),
-        ("GT",   _read_gt_mask(gt_path)),
+        ("GT", _read_gt_mask(gt_path)),
     ] + panels
 
     for col, (label, img) in enumerate(all_panels):
@@ -212,16 +214,19 @@ def _build_fig(stem: str, panels: list, image_dir: Path, gt_dir: Path) -> plt.Fi
             panel_x(col) + panel_w / 2,
             panel_y - 0.025,
             label,
-            ha="center", va="top",
+            ha="center",
+            va="top",
             fontsize=LABEL_FONTSIZE,
             fontfamily=FONT,
             color=LABEL_COLOR,
         )
 
     fig.text(
-        0.5, 1 - (MARGIN_T * 0.28) / fig_h,
+        0.5,
+        1 - (MARGIN_T * 0.28) / fig_h,
         stem,
-        ha="center", va="top",
+        ha="center",
+        va="top",
         fontsize=TITLE_FONTSIZE,
         fontfamily=FONT,
         color=TITLE_COLOR,
@@ -232,17 +237,16 @@ def _build_fig(stem: str, panels: list, image_dir: Path, gt_dir: Path) -> plt.Fi
 
 # ── Per-group runner ──────────────────────────────────────────────────────────
 
-def _run_group(group_id: str, out_subdir: str, model_panels: list,
-               vis_root: Path, image_dir: Path, gt_dir: Path, output_root: Path):
+
+def _run_group(
+    group_id: str, out_subdir: str, model_panels: list, vis_root: Path, image_dir: Path, gt_dir: Path, output_root: Path
+):
     out_dir = output_root / out_subdir
     out_dir.mkdir(parents=True, exist_ok=True)
 
     mask_dirs = [(label, vis_root / rel / "masks") for label, rel in model_panels]
 
-    name_sets = [
-        set(p.name for p in d.iterdir() if p.suffix == ".png")
-        for _, d in mask_dirs
-    ]
+    name_sets = [set(p.name for p in d.iterdir() if p.suffix == ".png") for _, d in mask_dirs]
     common = sorted(name_sets[0].intersection(*name_sets[1:]))
 
     if not common:
@@ -253,7 +257,7 @@ def _run_group(group_id: str, out_subdir: str, model_panels: list,
     for fname in tqdm(common, desc=group_id, unit="img"):
         stem = _mask_stem(fname)
         orig_path = image_dir / f"{stem}.tif"
-        gt_path   = gt_dir   / f"{stem}_mask.tif"
+        gt_path = gt_dir / f"{stem}_mask.tif"
 
         if not orig_path.exists():
             tqdm.write(f"  [skip] original not found: {orig_path}")
@@ -276,8 +280,7 @@ def _run_group(group_id: str, out_subdir: str, model_panels: list,
 
         fig = _build_fig(stem, panels, image_dir, gt_dir)
         out_path = out_dir / fname.replace("_pred_mask.png", "_compare.png")
-        fig.savefig(out_path, dpi=300, bbox_inches="tight",
-                    facecolor="white", edgecolor="none")
+        fig.savefig(out_path, dpi=300, bbox_inches="tight", facecolor="white", edgecolor="none")
         plt.close(fig)
         saved += 1
 
@@ -289,32 +292,29 @@ def _run_group(group_id: str, out_subdir: str, model_panels: list,
 ALL_GROUP_IDS = [g[0] for g in GROUPS]
 
 
-def main(vis_root: Path, image_dir: Path, gt_dir: Path, output_root: Path,
-         selected: list):
+def main(vis_root: Path, image_dir: Path, gt_dir: Path, output_root: Path, selected: list):
     for group_id, out_subdir, model_panels in GROUPS:
         if group_id not in selected:
             continue
-        _run_group(group_id, out_subdir, model_panels,
-                   vis_root, image_dir, gt_dir, output_root)
+        _run_group(group_id, out_subdir, model_panels, vis_root, image_dir, gt_dir, output_root)
     print("\nAll selected groups done.")
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description="Generate mask comparison figures.")
-    parser.add_argument("--vis_root",    default="visualization",
-                        help="Root of per-model visualization dirs")
-    parser.add_argument("--image_dir",   default="bamboo/images",
-                        help="Original TIF images directory")
-    parser.add_argument("--gt_dir",      default="bamboo/labels",
-                        help="Ground-truth label TIF directory")
-    parser.add_argument("--output_root", default="visualization/Masks_Compare",
-                        help="Root directory for all output subfolders")
-    parser.add_argument("--groups", nargs="+", default=ALL_GROUP_IDS,
-                        metavar="GROUP_ID",
-                        help=(
-                            "Which groups to run. Default: all. "
-                            f"Choices: {ALL_GROUP_IDS}"
-                        ))
+    parser.add_argument("--vis_root", default="visualization", help="Root of per-model visualization dirs")
+    parser.add_argument("--image_dir", default="bamboo/images", help="Original TIF images directory")
+    parser.add_argument("--gt_dir", default="bamboo/labels", help="Ground-truth label TIF directory")
+    parser.add_argument(
+        "--output_root", default="visualization/Masks_Compare", help="Root directory for all output subfolders"
+    )
+    parser.add_argument(
+        "--groups",
+        nargs="+",
+        default=ALL_GROUP_IDS,
+        metavar="GROUP_ID",
+        help=("Which groups to run. Default: all. " f"Choices: {ALL_GROUP_IDS}"),
+    )
     args = parser.parse_args()
 
     invalid = set(args.groups) - set(ALL_GROUP_IDS)

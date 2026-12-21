@@ -264,8 +264,10 @@ def _clear_disk_cache():
 @st.cache_resource
 def _register_cleanup_handler() -> bool:
     import atexit
+
     atexit.register(_clear_disk_cache)
     return True
+
 
 _register_cleanup_handler()
 
@@ -615,7 +617,9 @@ with st.sidebar:
     heatmap_alpha = st.slider(
         "Heatmap blend α", min_value=0.1, max_value=0.9, step=0.05, key="sb_heatmap_alpha", help="热力图与原图混合比例"
     )
-    overlay_alpha = st.slider("Mask overlay α", min_value=0.1, max_value=0.9, step=0.05, key="sb_overlay_alpha", help="掩码叠加层不透明度")
+    overlay_alpha = st.slider(
+        "Mask overlay α", min_value=0.1, max_value=0.9, step=0.05, key="sb_overlay_alpha", help="掩码叠加层不透明度"
+    )
 
     st.divider()
     _all_panel_names = PANEL_NAMES_RESEARCH if mode == "Research" else PANEL_NAMES_DEFAULT
@@ -653,17 +657,20 @@ with st.sidebar:
             selected_metrics = ALL_METRICS[:]
 
     # 每次渲染后将当前 sidebar 状态写入磁盘，供刷新后恢复
-    _json_save("sidebar.json", {
-        "sb_mode": mode,
-        "sb_server_url": server_url,
-        "sb_selected_configs": selected_configs,
-        "sb_conf_threshold": conf_threshold,
-        "sb_heatmap_alpha": heatmap_alpha,
-        "sb_overlay_alpha": overlay_alpha,
-        "sb_download_types": download_types,
-        "sb_gt_dir_input": gt_dir_input if mode == "Research" else "",
-        "sb_selected_metrics": selected_metrics if mode == "Research" else list(ALL_METRICS),
-    })
+    _json_save(
+        "sidebar.json",
+        {
+            "sb_mode": mode,
+            "sb_server_url": server_url,
+            "sb_selected_configs": selected_configs,
+            "sb_conf_threshold": conf_threshold,
+            "sb_heatmap_alpha": heatmap_alpha,
+            "sb_overlay_alpha": overlay_alpha,
+            "sb_download_types": download_types,
+            "sb_gt_dir_input": gt_dir_input if mode == "Research" else "",
+            "sb_selected_metrics": selected_metrics if mode == "Research" else list(ALL_METRICS),
+        },
+    )
 
 
 # ─── 主内容区 ─────────────────────────────────────────────────────────────────
@@ -932,7 +939,7 @@ def _panel_html(title: str, b64: str, fname: str) -> str:
         f'<img src="{uri}" style="width:100%;display:block;border-radius:4px">'
         f'<div style="position:absolute;top:0.3rem;right:0.3rem">'
         f'<a href="{uri}" download="{fname}" class="img-dl-btn" title="Download">{_ICON_DL}</a>'
-        f'</div></div></div>'
+        f"</div></div></div>"
     )
 
 
@@ -1003,17 +1010,17 @@ if st.session_state.get("_panel_render_key") != _panel_render_key:
             _pd = [("Original", _raw_b64, f"{_stem}_{_sc}_Original.png")]
             if _use6:
                 _pd += [
-                    ("GT Mask",      _gc_entry["gt_u8_b64"],    f"{_stem}_{_sc}_GT_Mask.png"),
-                    ("Pred Mask",    _ce["mask_u8_b64"],         f"{_stem}_{_sc}_Pred_Mask.png"),
-                    ("GT Overlay",   _gc_entry["gt_blend_b64"],  f"{_stem}_{_sc}_GT_Overlay.png"),
-                    ("Pred Overlay", _ce["pred_blend_b64"],      f"{_stem}_{_sc}_Pred_Overlay.png"),
-                    ("GradCAM",      _ce["heatmap_b64"],         f"{_stem}_{_sc}_GradCAM.png"),
+                    ("GT Mask", _gc_entry["gt_u8_b64"], f"{_stem}_{_sc}_GT_Mask.png"),
+                    ("Pred Mask", _ce["mask_u8_b64"], f"{_stem}_{_sc}_Pred_Mask.png"),
+                    ("GT Overlay", _gc_entry["gt_blend_b64"], f"{_stem}_{_sc}_GT_Overlay.png"),
+                    ("Pred Overlay", _ce["pred_blend_b64"], f"{_stem}_{_sc}_Pred_Overlay.png"),
+                    ("GradCAM", _ce["heatmap_b64"], f"{_stem}_{_sc}_GradCAM.png"),
                 ]
             else:
                 _pd += [
-                    ("Pred Mask",    _ce["mask_u8_b64"],    f"{_stem}_{_sc}_Pred_Mask.png"),
+                    ("Pred Mask", _ce["mask_u8_b64"], f"{_stem}_{_sc}_Pred_Mask.png"),
                     ("Pred Overlay", _ce["pred_blend_b64"], f"{_stem}_{_sc}_Pred_Overlay.png"),
-                    ("GradCAM",      _ce["heatmap_b64"],    f"{_stem}_{_sc}_GradCAM.png"),
+                    ("GradCAM", _ce["heatmap_b64"], f"{_stem}_{_sc}_GradCAM.png"),
                 ]
             for _t, _b, _fn in _pd:
                 _vparts.append(_panel_html(_t, _b, _fn))
@@ -1023,13 +1030,11 @@ if st.session_state.get("_panel_render_key") != _panel_render_key:
         # ── pre-build metrics HTML (Research + GT only) ──
         if mode == "Research" and _gc_entry is not None and _cfg_entries and selected_metrics:
             _im: dict = {
-                _cfg: compute_metrics(_ce["mask_bool"], _gc_entry["gt_r"])
-                for _cfg, _ce in _cfg_entries.items()
+                _cfg: compute_metrics(_ce["mask_bool"], _gc_entry["gt_r"]) for _cfg, _ce in _cfg_entries.items()
             }
             _new_pcache[("_metrics_html", _stem)] = (
                 f"<p><strong><code>{_stem}</code> — per-model metrics"
-                f" (confidence threshold = {conf_threshold:.2f})</strong></p>"
-                + paper_table_html(_im, selected_metrics)
+                f" (confidence threshold = {conf_threshold:.2f})</strong></p>" + paper_table_html(_im, selected_metrics)
             )
         else:
             _new_pcache[("_metrics_html", _stem)] = None

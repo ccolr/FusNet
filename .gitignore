@@ -10,3 +10,4 @@ __pycache__/
 visualization/
 .fusnet_session
 .venv/
+.envrc
